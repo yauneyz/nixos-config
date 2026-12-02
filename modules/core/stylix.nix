@@ -5,30 +5,31 @@
   ...
 }:
 let
-  wallpaperPath = ../../wallpapers/japanese-countryside-4k.jpg;
+  wallpaperPath = ../../wallpapers/winter-comet-4k.png;
 
-  # Ink-black surfaces and warm sakura accents tuned for the shrine wallpaper
-  # pair.  Neutral foregrounds keep code calm and readable over translucent
-  # terminals; the muted sage and amber are reserved for semantic status.
-  sakuraNoir = {
-    scheme = "Sakura Noir";
+  # Midnight-navy surfaces and snow-white text with comet blue as the primary
+  # accent, tuned for the winter wallpaper pair (winter-comet-4k + portrait
+  # aurora road). Sky pink-violet is secondary; aurora green, ice teal and
+  # moonlight gold cover status colors.
+  winterComet = {
+    scheme = "Winter Comet";
     author = "Zac Yauney";
-    base00 = "070607";
-    base01 = "110a0d";
-    base02 = "241218";
-    base03 = "6f4c54";
-    base04 = "b79097";
-    base05 = "e7d9d8";
-    base06 = "f1e6e3";
-    base07 = "fbf5f0";
-    base08 = "f06466";
-    base09 = "e4775b";
-    base0A = "e7b269";
-    base0B = "a9c78e";
-    base0C = "f0a7b2";
-    base0D = "dc3b59";
-    base0E = "e879a0";
-    base0F = "ad727d";
+    base00 = "080c18";
+    base01 = "0e1424";
+    base02 = "1a2238";
+    base03 = "46557a";
+    base04 = "93a3c6";
+    base05 = "dce4f2";
+    base06 = "eaf0fa";
+    base07 = "f7f9fd";
+    base08 = "f2708a";
+    base09 = "f4a07a";
+    base0A = "f2d48a";
+    base0B = "8fe0b8";
+    base0C = "7fe0e0";
+    base0D = "7cb8ff";
+    base0E = "e49ae0";
+    base0F = "a990d8";
   };
 
 in
@@ -54,7 +55,7 @@ in
 
     # Wallpaper (required)
     image = wallpaperPath;
-    base16Scheme = sakuraNoir;
+    base16Scheme = winterComet;
 
     # Polarity (matters for wallpaper-derived colors)
     polarity = "dark";

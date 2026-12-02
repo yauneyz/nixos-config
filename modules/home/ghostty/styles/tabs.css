@@ -8,18 +8,18 @@ tabbar tabbox {
     margin: 0;
     padding: 0;
     min-height: 30px;
-    background-color: #070607;
+    background-color: #080c18;
 }
 
 tabbar tabbox tab {
     margin: 0;
     padding: 0;
-    color: #b79097;
+    color: #93a3c6;
 }
 
 tabbar tabbox tab:selected {
-    background-color: #241218;
-    color: #f1e6e3;
+    background-color: #1a2238;
+    color: #eaf0fa;
 }
 
 tabbar tabbox tab label {

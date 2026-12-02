@@ -104,11 +104,11 @@ let
       set splitright
 
       " Keep completion menus opaque enough to separate them from the wallpaper.
-      highlight Pmenu ctermbg=black guibg=#241218 guifg=#e7d9d8
+      highlight Pmenu ctermbg=black guibg=#1a2238 guifg=#dce4f2
 
       augroup Smartf
-        autocmd User SmartfEnter :hi Conceal ctermfg=204 guifg=#e879a0
-        autocmd User SmartfLeave :hi Conceal ctermfg=239 guifg=#6f4c54
+        autocmd User SmartfEnter :hi Conceal ctermfg=204 guifg=#e49ae0
+        autocmd User SmartfLeave :hi Conceal ctermfg=239 guifg=#46557a
       augroup end
 
       " Preserve Kanagawa's Japanese character while replacing its cool tones
@@ -119,43 +119,43 @@ let
         dimInactive = false,
         colors = {
           palette = {
-            sumiInk0 = '#070607',
-            sumiInk1 = '#0c080a',
-            sumiInk2 = '#110a0d',
-            sumiInk3 = '#171013',
-            sumiInk4 = '#241218',
-            sumiInk5 = '#42252d',
-            sumiInk6 = '#6f4c54',
-            waveBlue1 = '#241218',
-            waveBlue2 = '#4b2731',
-            winterBlue = '#2b171e',
-            autumnRed = '#dc3b59',
-            autumnGreen = '#a9c78e',
-            autumnYellow = '#e7b269',
-            samuraiRed = '#f06466',
-            roninYellow = '#e7b269',
-            waveAqua1 = '#a9c78e',
-            dragonBlue = '#f0a7b2',
-            oldWhite = '#d8c8c7',
-            fujiWhite = '#e7d9d8',
-            fujiGray = '#8d6971',
-            oniViolet = '#dc3b59',
-            oniViolet2 = '#e879a0',
-            crystalBlue = '#e879a0',
-            springViolet1 = '#e879a0',
-            springViolet2 = '#f0a7b2',
-            springBlue = '#dc3b59',
-            lightBlue = '#f1e6e3',
-            waveAqua2 = '#c9929a',
-            springGreen = '#a9c78e',
-            boatYellow1 = '#ad727d',
-            boatYellow2 = '#e7b269',
-            carpYellow = '#f0c98c',
-            sakuraPink = '#e879a0',
-            waveRed = '#dc3b59',
-            peachRed = '#f06466',
-            surimiOrange = '#e4775b',
-            katanaGray = '#b79097',
+            sumiInk0 = '#080c18',
+            sumiInk1 = '#0b101e',
+            sumiInk2 = '#0e1424',
+            sumiInk3 = '#131a2e',
+            sumiInk4 = '#1a2238',
+            sumiInk5 = '#2b3654',
+            sumiInk6 = '#46557a',
+            waveBlue1 = '#1a2238',
+            waveBlue2 = '#24304f',
+            winterBlue = '#172036',
+            autumnRed = '#7cb8ff',
+            autumnGreen = '#8fe0b8',
+            autumnYellow = '#f2d48a',
+            samuraiRed = '#f2708a',
+            roninYellow = '#f2d48a',
+            waveAqua1 = '#8fe0b8',
+            dragonBlue = '#7fe0e0',
+            oldWhite = '#cad4e8',
+            fujiWhite = '#dce4f2',
+            fujiGray = '#6f80a6',
+            oniViolet = '#7cb8ff',
+            oniViolet2 = '#e49ae0',
+            crystalBlue = '#e49ae0',
+            springViolet1 = '#e49ae0',
+            springViolet2 = '#7fe0e0',
+            springBlue = '#7cb8ff',
+            lightBlue = '#eaf0fa',
+            waveAqua2 = '#9fd8f0',
+            springGreen = '#8fe0b8',
+            boatYellow1 = '#a990d8',
+            boatYellow2 = '#f2d48a',
+            carpYellow = '#f7e0a8',
+            sakuraPink = '#e49ae0',
+            waveRed = '#7cb8ff',
+            peachRed = '#f2708a',
+            surimiOrange = '#f4a07a',
+            katanaGray = '#93a3c6',
           },
         },
       })
