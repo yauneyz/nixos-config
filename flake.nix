@@ -103,6 +103,7 @@
           dreamrunner
           readfence
           screenplain
+          shortpost
           snorlax
           snorlax-daemon
           talysman

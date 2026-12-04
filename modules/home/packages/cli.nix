@@ -157,5 +157,5 @@ in
     rpm                               # rpmbuild: snorlax .rpm target (electron-builder via fpm)
     libarchive                        # bsdtar: snorlax .pacman target (electron-builder via fpm)
     zstd                              # pacman package compression
-  ];
+  ] ++ lib.optional (shortpost.releaseAvailable or false) shortpost;
 }

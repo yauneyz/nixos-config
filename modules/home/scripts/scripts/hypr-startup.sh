@@ -121,9 +121,23 @@ spotify &
 # so this waits for each window by address before firing the next command.
 # Runs in its own background block so it doesn't block the Emacs launches.
 (
+  # `--new-window A B C` does NOT mean "one window with three tabs": the
+  # --new-window flag consumes only A, and the leftover bare URLs B and C get
+  # opened in a second window. That's what produced the "2 windows + 1
+  # window" split, with only one of them moved to "u". So:
+  #  - cold start (normal at boot): plain `firefox A B C` -> one window, 3 tabs
+  #  - already running: --new-window with ONE url, wait for it, then
+  #    --new-tab the rest (tabs go to the most recently opened window).
+  keep=https://keep.google.com
   before=$(snapshot_addresses_for_class firefox-devedition)
-  firefox-devedition --new-window https://keep.google.com https://keep.google.com https://keep.google.com &
-  keep_addr=$(wait_for_new_window firefox-devedition "$before" 20 "Google Keep")
+  if [ -z "$before" ]; then
+    firefox-devedition "$keep" "$keep" "$keep" &
+    keep_addr=$(wait_for_new_window firefox-devedition "$before" 20 "Google Keep")
+  else
+    firefox-devedition --new-window "$keep" &
+    keep_addr=$(wait_for_new_window firefox-devedition "$before" 20 "Google Keep")
+    [ -n "$keep_addr" ] && firefox-devedition --new-tab "$keep" --new-tab "$keep"
+  fi
   [ -n "$keep_addr" ] && move_window_to_workspace_once "$keep_addr" 13
 
   before=$(snapshot_addresses_for_class firefox-devedition)

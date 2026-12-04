@@ -82,7 +82,6 @@ in
     wineWow64Packages.stable
     winetricks
     llamaCppPackage
-    (if host == "desktop" then ollama-cuda else ollama)
     #python3Packages.torch
   ];
 

@@ -15,7 +15,7 @@ reuse the official binary cache. The managed `ml-env` environment keeps Python
 3.12 for its pinned PyTorch/vLLM CUDA wheels; VideoAI keeps Python 3.11 for its
 older pinned dependencies. These isolated runtimes do not require rebuilding
 the system Python package stack. The CUDA binary cache is also configured for
-Nix packages, including CUDA-enabled Ollama on the desktop.
+Nix packages, including CUDA-enabled llama.cpp on the desktop.
 
 The system flake update timer runs weekly. Plain `rebuild` applies the current
 lockfile; `rebuild-update-all` explicitly updates all inputs. Desktop ChatGPT

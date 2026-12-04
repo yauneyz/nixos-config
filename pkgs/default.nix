@@ -17,6 +17,7 @@ rec {
   maple-mono-custom = pkgs.callPackage ./maple-mono { inherit inputs; };
   readfence = pkgs.callPackage ./readfence { };
   screenplain = pkgs.callPackage ./screenplain { };
+  shortpost = pkgs.callPackage ./shortpost { releaseHost = host; };
   talysman = pkgs.callPackage ./snorlax { releaseHost = host; };
   talysman-daemon = pkgs.callPackage ./snorlax-daemon { snorlaxSrc = inputs.snorlax; };
   talysman-firefox = pkgs.callPackage ./talysman-firefox { releaseHost = host; };

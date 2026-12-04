@@ -40,7 +40,7 @@ mounted volume.
 | Still image touch-up | GIMP, swappy | app launcher |
 | Screen / gameplay capture | OBS Studio, gpu-screen-recorder, wf-recorder | app launcher / CLI |
 | Download source media | yt-dlp, Media Downloader | CLI / app |
-| Local LLMs (scripts, prompts, storyboards) | Ollama (CUDA), llama.cpp, `llm-serve` (vLLM/llama.cpp) | CLI |
+| Local LLMs (scripts, prompts, storyboards) | llama.cpp, `llm-serve` (vLLM/llama.cpp) | CLI |
 | Playback / review | mpv, imv, Loupe | CLI / app |
 
 ---
@@ -323,7 +323,7 @@ ffmpeg -i master.mov -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p \
 
 ## 13. Ideation and prompting with local LLMs
 
-- `ollama` (CUDA build) and `llama.cpp` (`llama-server`, `llama-cli`)
+- `llama.cpp` (`llama-server`, `llama-cli`)
 - `llm-serve`: named local model targets through vLLM or llama.cpp
   (`llm-serve --list`; see `modules/home/scripts/README-llm-serving.md`)
 - Claude Desktop and ChatGPT desktop apps
