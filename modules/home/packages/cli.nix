@@ -9,8 +9,37 @@ let
   codexLatest =
     inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default.override
       { stdenv = codexStdenv; };
+
+  llmRegistry = builtins.fromTOML (builtins.readFile ../scripts/llm-serve.toml);
+  qwen = llmRegistry.targets.qwen;
+  opencodeModel = "llama-cpp/${qwen.served_name}";
 in
 {
+  xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
+    "$schema" = "https://opencode.ai/config.json";
+    model = opencodeModel;
+    agents.title.model = opencodeModel;
+    # Start the backend with `llm-serve qwen`, which resolves the GGUF under LLAMA_MODELS_DIR.
+    providers.llama-cpp = {
+      name = "Local llama.cpp";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings.baseURL = "http://${llmRegistry.defaults.host}:${toString llmRegistry.defaults.port}/v1";
+      models.${qwen.served_name} = {
+        name = "Qwen4 35B-A3B";
+        capabilities = {
+          tools = true;
+          input = [ "text" ];
+          output = [ "text" ];
+        };
+        limit = {
+          context = qwen.ctx_size;
+          output = 8192;
+        };
+        compatibility.reasoningField = "reasoning_content";
+      };
+    };
+  };
+
   home.packages = with pkgs; [
     ## Better core utils
     duf                               # disk information
@@ -30,6 +59,7 @@ in
     antigravity-cli
     claude-code
     codexLatest                       # codex CLI (fast-updating flake)
+    opencode
     bubblewrap                        # bwrap: sandbox backend codex looks for on PATH
 
     ## Tools / useful cli

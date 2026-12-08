@@ -5,11 +5,32 @@
   ...
 }:
 let
+  # Qwen4 (llm-serve's default target) needs llama.cpp v1.1.1+ (ggml-org/llama.cpp#33626).
+  # Drop this bump once nixpkgs ships it; the guard below makes it a no-op then.
+  llamaCppBase =
+    if pkgs.lib.versionAtLeast pkgs.llama-cpp.version "1.1.1" then
+      pkgs.llama-cpp
+    else
+      pkgs.llama-cpp.overrideAttrs (old: rec {
+        version = "1.1.1";
+        src = pkgs.fetchFromGitHub {
+          owner = "ggml-org";
+          repo = "llama.cpp";
+          tag = "v${version}";
+          hash = "sha256-TbaztJwADE4M3BsdAQ/tz44UuzHWDRU6uWZWInzjgLw=";
+        };
+        npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+        # Informational only (`llama-server --version`); later -D flags win.
+        cmakeFlags = old.cmakeFlags ++ [
+          "-DLLAMA_BUILD_NUMBER=12977"
+          "-DLLAMA_BUILD_COMMIT=1579b02"
+        ];
+      });
   llamaCppPackage =
     if host == "desktop" then
-      pkgs.llama-cpp.override { cudaSupport = true; }
+      llamaCppBase.override { cudaSupport = true; }
     else
-      pkgs.llama-cpp;
+      llamaCppBase;
 in
 {
   # imports = [ inputs.nix-gaming.nixosModules.default ];

@@ -32,6 +32,7 @@ in
 
       prod = "cd ~/development/products";
       auto = "cd ~/development/products/auto-content";
+      game = "cd ~/development/products/draft-game";
 
       gos = "cd ~/development/go/gophercises";
       com = "cd ~/development/go/compass";

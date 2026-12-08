@@ -50,6 +50,7 @@
     ./swaync/swaync.nix               # notification deamon
     ./symlinks.nix                    # host-aware data-home symlinks
     ./vicinae.nix                     # launcher
+    ./video-editors.nix               # Concat + Kdenlive (on-device AI)
     ./vlc.nix                         # media player
     ./vscodium                        # vscode fork
     ./waybar                          # status bar
