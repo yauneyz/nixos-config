@@ -18,10 +18,36 @@ ShellRoot {
     readonly property var notificationService: NotificationService
     readonly property var systemStatsService: SystemStatsService
 
+    // Share one status stream across all monitors.
+    Process {
+        id: voxtype
+        property bool recording: false
+        command: ["voxtype", "status", "--follow", "--format", "json"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                const state = JSON.parse(line).alt;
+                voxtype.recording = state === "recording" || state === "streaming";
+            }
+        }
+        onExited: {
+            recording = false;
+            retryStatus.start();
+        }
+    }
+
+    Timer {
+        id: retryStatus
+        interval: 2000
+        onTriggered: voxtype.running = true
+    }
+
     Variants {
         model: Quickshell.screens
 
-        delegate: Bar {}
+        delegate: Bar {
+            recording: voxtype.recording
+        }
     }
 
     Variants {

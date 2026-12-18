@@ -34,6 +34,10 @@ fit_target_mib = 2048
 # the GPU; measured 113-115 tok/s decode, ~2200 tok/s prompt at 64k context.
 fit_target_mib = 1024
 
+[hosts.desktop.targets.qwen-abliterated]
+# Same weight-shard size as qwen; same margin.
+fit_target_mib = 1024
+
 [hosts.laptop.backends.llama]
 gpu_layers = 0
 fit = false
@@ -77,7 +81,13 @@ served_name = "qwen4-35b-a3b"
 # `-ot per_layer_token_embd=CPU`: any tensor override disables auto-fit.
 # Hybrid linear/sparse attention keeps the KV cache small even at 64k.
 gpu_expectation = "partial"
-ctx_size = 65536
+# Only every 4th layer is full attention (2 KV heads), so q8_0 KV costs roughly
+# 10 KiB/token: 128k is ~1.3 GiB. One slot so the whole window belongs to one
+# request; with the default 4 slots sharing a unified KV pool, concurrent
+# requests (title, subagents) made opencode hit "Context size has been
+# exceeded" at ~34k, long before its own compaction threshold.
+ctx_size = 131072
+parallel = 1
 flash_attn = "on"
 cache_type_k = "q8_0"
 cache_type_v = "q8_0"
@@ -89,6 +99,34 @@ top_k = 20
 min_p = 0.0
 # Every unsloth Qwen4 GGUF embeds the MTP head (~0.9 GiB VRAM). One draft
 # token measured fastest on a 4090 (~178 vs ~158 tok/s without MTP).
+args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
+
+[targets.qwen-abliterated]
+backend = "llama"
+description = "Qwen4 35B-A3B abliterated UD-IQ4_XS; lower-refusal variant of qwen"
+# Source: https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF
+# Same layout and sizes as the unsloth UD-IQ4_XS (MTP head included in 00001).
+# Only shard 00001 differs: 00002 (the n-gram table) is byte-identical to
+# unsloth's (sha256 419b9385...), so it is a hard link to the qwen target's
+# 00002 renamed to match this split prefix. Downloaded with:
+#   curl -L -o "$LLAMA_MODELS_DIR/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf" \
+#     https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
+#   ln "$LLAMA_MODELS_DIR"/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf \
+#      "$LLAMA_MODELS_DIR"/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00002-of-00002.gguf
+model = "Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf"
+served_name = "qwen4-35b-a3b-abliterated"
+# Everything below mirrors the qwen target; see the comments there.
+gpu_expectation = "partial"
+ctx_size = 131072
+parallel = 1
+flash_attn = "on"
+cache_type_k = "q8_0"
+cache_type_v = "q8_0"
+jinja = true
+temperature = 1.0
+top_p = 0.95
+top_k = 20
+min_p = 0.0
 args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
 
 [targets.voice]

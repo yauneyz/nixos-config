@@ -195,6 +195,11 @@ let
     (mkBind "SUPER + SHIFT + G" (exec "gba-toggle"))
     (mkBind "Print" (exec "screenshot --copy"))
 
+    # Voxtype dictation (modules/home/voxtype.nix): streams text as you speak.
+    # Toggle only: no hold-to-talk, since text typed while CTRL is held
+    # would trigger CTRL+<key> shortcuts.
+    (mkBind "CTRL + Space" (exec "voxtype record toggle"))
+
     (mkBind "ALT + CTRL + R" (exec "record-lando-video"))
     (mkBind "ALT + CTRL + T" (exec "get-lando-thumbnail"))
     (mkBind "ALT + CTRL + S" (exec "get-lando-screenshot"))

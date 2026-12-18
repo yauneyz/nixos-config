@@ -26,6 +26,9 @@
     # gzdoom
     crispy-doom
 
+    ## PC recomps (native ports of console games, built from your own dumps)
+    inputs.recomplauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
+
     ## Emulation
     sameboy
     snes9x

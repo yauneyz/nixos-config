@@ -19,6 +19,11 @@
     nix-gaming.url = "github:fufexan/nix-gaming";
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
+    # PC recomp launcher: finds, installs, updates and plays native PC ports of
+    # console games (XCX DE, OoT Switch 2 remake, ...). Community-maintained
+    # Nix package; keep its pinned nixpkgs (no follows) so it builds as tested.
+    recomplauncher.url = "github:elripalda/RecompLauncher";
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

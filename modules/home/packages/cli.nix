@@ -12,30 +12,40 @@ let
 
   llmRegistry = builtins.fromTOML (builtins.readFile ../scripts/llm-serve.toml);
   qwen = llmRegistry.targets.qwen;
+  qwenAbliterated = llmRegistry.targets.qwen-abliterated;
   opencodeModel = "llama-cpp/${qwen.served_name}";
+  # One opencode model per llm-serve target. All share the llama-cpp port, so
+  # pick the model in opencode (/models) that matches the running target.
+  opencodeLocalModel = name: target: {
+    name = name;
+    capabilities = {
+      tools = true;
+      input = [ "text" ];
+      output = [ "text" ];
+    };
+    limit = {
+      context = target.ctx_size;
+      output = 8192;
+    };
+    compatibility.reasoningField = "reasoning_content";
+  };
 in
 {
   xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
     model = opencodeModel;
     agents.title.model = opencodeModel;
-    # Start the backend with `llm-serve qwen`, which resolves the GGUF under LLAMA_MODELS_DIR.
+    # Compact with headroom left: the summary request itself has to fit in the
+    # window, and one large tool result can jump tens of thousands of tokens.
+    compaction.buffer = "20%";
+    # Start the backend with `llm-serve qwen` (or `llm-serve qwen-abliterated`), which resolves the GGUF under LLAMA_MODELS_DIR.
     providers.llama-cpp = {
       name = "Local llama.cpp";
       package = "@opencode/ai/providers/openai-compatible";
       settings.baseURL = "http://${llmRegistry.defaults.host}:${toString llmRegistry.defaults.port}/v1";
-      models.${qwen.served_name} = {
-        name = "Qwen4 35B-A3B";
-        capabilities = {
-          tools = true;
-          input = [ "text" ];
-          output = [ "text" ];
-        };
-        limit = {
-          context = qwen.ctx_size;
-          output = 8192;
-        };
-        compatibility.reasoningField = "reasoning_content";
+      models = {
+        ${qwen.served_name} = opencodeLocalModel "Qwen4 35B-A3B" qwen;
+        ${qwenAbliterated.served_name} = opencodeLocalModel "Qwen4 35B-A3B abliterated" qwenAbliterated;
       };
     };
   };

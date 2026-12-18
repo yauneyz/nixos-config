@@ -52,6 +52,7 @@
     ./vicinae.nix                     # launcher
     ./video-editors.nix               # Concat + Kdenlive (on-device AI)
     ./vlc.nix                         # media player
+    ./voxtype.nix                     # local voice dictation at the cursor
     ./vscodium                        # vscode fork
     ./waybar                          # status bar
     # ./waypaper.nix                  # GUI wallpaper picker (replaced by Stylix)

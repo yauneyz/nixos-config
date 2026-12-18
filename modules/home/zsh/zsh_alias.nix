@@ -129,6 +129,8 @@ in
       oss-serve = "llm-serve oss";
       w-serve = "llm-serve weird";
       c-serve = "llm-serve cydonia";
+      q-serve = "llm-serve qwen";
+      qa-serve = "llm-serve qwen-abliterated";
 
       # Motion helpers
       cd = "z";
@@ -171,6 +173,7 @@ in
 
       cl = "claude";
       co = "codex";
+      oc = "opencode";
       clr = "claude --resume";
 
       ############################

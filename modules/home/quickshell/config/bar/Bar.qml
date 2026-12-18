@@ -9,6 +9,7 @@ import "../popups"
 PanelWindow {
     id: root
     required property var modelData
+    required property bool recording
     screen: modelData
     color: Theme.background
     implicitHeight: Metrics.barHeight + Metrics.bottomMargin
@@ -54,6 +55,24 @@ PanelWindow {
                     id: tray
                     anchors.centerIn: parent
                     barWindow: root
+                }
+            }
+            BarCapsule {
+                visible: root.recording
+                implicitWidth: Metrics.capsuleHeight
+                color: Theme.alpha(Theme.danger, 0.16)
+                border.color: Theme.alpha(Theme.danger, 0.5)
+
+                Image {
+                    anchors.centerIn: parent
+                    source: Quickshell.iconPath("audio-input-microphone-symbolic")
+                    sourceSize: Qt.size(18, 18)
+                }
+                StatusDot {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 5
+                    warning: true
                 }
             }
         }

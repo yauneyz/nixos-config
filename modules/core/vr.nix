@@ -60,6 +60,12 @@ in
 {
   programs.alvr = {
     enable = true;
+    package = pkgs.alvr.override {
+      ffmpeg-alvr = pkgs.alvr.ffmpeg-alvr.override {
+        # ALVR's FFmpeg 6.0 predates SVT-AV1 4. ALVR uses NVENC or VAAPI for AV1.
+        ffmpeg_6 = pkgs.ffmpeg_6.override { withSvtav1 = false; };
+      };
+    };
     # Keep discovery/streaming on the desktop's wired LAN.
     openFirewall = false;
   };
