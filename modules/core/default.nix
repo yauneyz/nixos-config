@@ -32,5 +32,6 @@
     ./sops.nix
     ./atuin-server.nix
     ./llm-remote.nix
+    ./searxng.nix
   ];
 }

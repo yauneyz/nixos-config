@@ -103,7 +103,12 @@ top_k = 20
 min_p = 0.0
 # Every unsloth Qwen4 GGUF embeds the MTP head (~0.9 GiB VRAM). One draft
 # token measured fastest on a 4090 (~178 vs ~158 tok/s without MTP).
-args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
+# --mcp-servers-json adds web search to Llama Chat (http://127.0.0.1:11434).
+# API clients still send and run their own tools; see README-llm-serving.md.
+args = [
+  "--spec-type", "draft-mtp", "--spec-draft-n-max", "1",
+  "--mcp-servers-json", '{"mcpServers":{"web":{"command":"llm-web-mcp"}}}',
+]
 
 [targets.qwen-fast]
 backend = "llama"
@@ -136,7 +141,10 @@ temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.0
-args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
+args = [
+  "--spec-type", "draft-mtp", "--spec-draft-n-max", "1",
+  "--mcp-servers-json", '{"mcpServers":{"web":{"command":"llm-web-mcp"}}}',
+]
 
 [targets.qwen-abliterated]
 backend = "llama"
@@ -164,7 +172,10 @@ temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.0
-args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
+args = [
+  "--spec-type", "draft-mtp", "--spec-draft-n-max", "1",
+  "--mcp-servers-json", '{"mcpServers":{"web":{"command":"llm-web-mcp"}}}',
+]
 
 [targets.voice]
 backend = "llama"

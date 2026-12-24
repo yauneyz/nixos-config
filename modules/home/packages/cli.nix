@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, osConfig, ... }:
 let
   # codex-cli-nix now packages the "code mode" host binary and wrapper itself.
   # Supply a non-deprecated platform alias until its remaining stdenv.isLinux
@@ -14,6 +14,9 @@ let
   qwen = llmRegistry.targets.qwen;
   qwenAbliterated = llmRegistry.targets.qwen-abliterated;
   qwenFast = llmRegistry.targets.qwen-fast;
+  llmWebMcp = pkgs.callPackage ../scripts/llm-web-mcp.nix {
+    searxngPort = osConfig.services.searx.settings.server.port;
+  };
   opencodeModel = "llama-cpp/${qwen.served_name}";
   # One opencode model per llm-serve target. All share the llama-cpp port, so
   # pick the model in opencode (/models) that matches the running target.
@@ -39,6 +42,15 @@ in
     # Compact with headroom left: the summary request itself has to fit in the
     # window, and one large tool result can jump tens of thousands of tokens.
     compaction.buffer = "20%";
+    # Web search and page reading through the local SearXNG. This replaces the
+    # built-in websearch tool, which sends queries to a hosted provider.
+    websearch = false;
+    mcp.servers.web = {
+      type = "local";
+      command = [ "${llmWebMcp}/bin/llm-web-mcp" ];
+      # Offer the tools directly instead of through generated code.
+      codemode = false;
+    };
     # Start the backend with `llm-serve qwen` (or `llm-serve qwen-abliterated` / `llm-serve qwen-fast`), which resolves the GGUF under LLAMA_MODELS_DIR.
     providers.llama-cpp = {
       name = "Local llama.cpp";
@@ -68,6 +80,7 @@ in
     tldr
 
     ## Coding agents
+    llmWebMcp                         # web search MCP server; llama-server finds it on PATH
     antigravity-cli
     claude-code
     codexLatest                       # codex CLI (fast-updating flake)

@@ -208,6 +208,37 @@ and free memory. Registry entries should set model-specific values such as
 suitable mixture-of-experts deployment; it is not inferred merely from having
 multiple GPUs.
 
+## Web search
+
+The Qwen4 coding targets (`qwen`, `qwen-fast`, `qwen-abliterated`) can search
+the web and read pages without an API key:
+
+```text
+opencode or Llama Chat -> llm-web-mcp (stdio MCP) -> SearXNG 127.0.0.1:11441 -> search engines
+```
+
+- SearXNG is a loopback-only system service:
+  [`modules/core/searxng.nix`](../../core/searxng.nix).
+- [`llm-web-mcp`](./llm-web-mcp.nix) wraps `mcp-searxng` and caps result sizes to
+  suit a 32k context. It refuses loopback, LAN and tailnet addresses.
+- **opencode** gets the tools from `mcp.servers.web` in
+  [`packages/cli.nix`](../packages/cli.nix). Its hosted `websearch` tool is off.
+- **Llama Chat** (<http://127.0.0.1:11434>) gets them from `--mcp-servers-json`
+  in the target's `args`. Restart the target after changing it.
+
+`/v1/chat/completions` does not run tools by itself. An API client has to send
+`tools`, run the `tool_calls` that come back, and send the results. It can call
+SearXNG directly: `http://127.0.0.1:11441/search?q=...&format=json`.
+
+The MCP flag also makes llama-server accept browser requests only from localhost
+origins. Native apps and servers are unaffected.
+
+```console
+systemctl status searx
+curl -sG http://127.0.0.1:11441/search -d format=json --data-urlencode 'q=nixos' | jq '.results[0], .unresponsive_engines'
+curl -s http://127.0.0.1:11434/tools | jq '.[].tool'
+```
+
 ## Adding or changing a target
 
 Future agents should follow this sequence:
