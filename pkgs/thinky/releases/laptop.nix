@@ -1,7 +1,7 @@
 {
   version = "1.0.42";
   storePath = builtins.fetchurl {
-    url = "file:///nix/store/bylr2q1pc24bn6fw1axf7nj1m71c71mv-thinky.AppImage";
-    sha256 = "19c2y55clsgp1c0z0w204pq0brfr8wjkm11zlmvg7lkprkqj0ml5";
+    url = "file:///nix/store/yccdsplh0p31fyrkdswi8r64b25yxbxk-thinky.AppImage";
+    sha256 = "0dvwdg58l9c0wf22ib3j7pgl7zgddv6h4pd96icfpfp8yiwsbmzy";
   };
 }

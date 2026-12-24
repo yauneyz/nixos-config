@@ -1,8 +1,8 @@
 {
-  version = "0.8.1";
+  version = "0.10.0";
   addonId = "talysman-firefox@talysman.app";
   src = builtins.fetchurl {
-    url = "file:///nix/store/mn3l5gf8r8anqihsa0h2c9wnwciqcwd2-talysman-firefox.xpi";
-    sha256 = "1zwzvmnr8w7h2ycvxfh6d833bcl5ld32g7kd9mn4ifprqzh6v60j";
+    url = "file:///nix/store/ync9awnjl9zyq480xgimkzq9rdyp2bq6-talysman-firefox.xpi";
+    sha256 = "1ll6x711zlbacbjafrwl8vihm9xdz64lhp2ila4bs741mawsmjac";
   };
 }

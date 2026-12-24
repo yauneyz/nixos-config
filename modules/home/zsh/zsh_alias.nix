@@ -43,6 +43,7 @@ in
       iu = "cd ~/development/indigo/app";
       ib = "cd ~/development/indigo/server";
       jir = "cd ~/development/jirachi";
+      mew = "cd ~/development/mew";
       nb = "cd ~/development/newbark";
       lt = "cd ~/development/littleroot";
       sl = "cd ~/development/snorlax";

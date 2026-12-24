@@ -24,13 +24,6 @@ rec {
   snorlax = talysman;
   snorlax-daemon = talysman-daemon;
   thinky = pkgs.callPackage ./thinky { releaseHost = host; };
-  # Qt 6.12's generated QML lookup Type collides with extensions::Type when
-  # this module's C++ files are combined into a unity translation unit.
-  audacity = prev.audacity.overrideAttrs (old: {
-    postPatch = (old.postPatch or "") + ''
-      echo 'set_target_properties(muse_extensions_qml PROPERTIES UNITY_BUILD OFF)' >> muse/framework/extensions/qml/Muse/Extensions/CMakeLists.txt
-    '';
-  });
   # ffmpeg 8+ removed the same deprecated AVCodec fields (pix_fmts,
   # sample_fmts) that simplescreenrecorder's AVWrapper.cpp reads directly.
   # Same fix as wf-recorder below: pin to ffmpeg_7 until upstream migrates.

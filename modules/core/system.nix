@@ -113,6 +113,8 @@ in
   time.timeZone = "America/Los_Angeles";
   i18n.defaultLocale = "en_US.UTF-8";
   nixpkgs.config.allowUnfree = true;
+  # Required by androidenv (modules/home/languages/android.nix) to fetch the Android SDK.
+  nixpkgs.config.android_sdk.accept_license = true;
   nixpkgs.config.permittedInsecurePackages = [
     "pnpm-10.29.2"
     # Zotero bundles its own Firefox ESR 140 runtime, which is now EOL.
