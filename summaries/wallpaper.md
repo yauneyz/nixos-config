@@ -1,128 +1,42 @@
-# Stylix Wallpaper & Theme Configuration Guide
+# Daily wallpapers
 
-## Quick Reference (Current Setup)
+Desktop and laptop each keep seven pairs including today's under
+`~/.local/state/wallpaper-queue`. The first available pair is applied on
+login or after the first download. The daily timer checks every 15 minutes
+and advances once per local date. The hourly timer fills vacant slots.
+Sleep and missed days consume only one pair on return.
 
-Your Stylix config at `modules/core/stylix.nix` has two main controls:
+Each pair comes from a single SFW Wallhaven original at least 3840 pixels
+on both axes. The downloader saves the source metadata, chooses crops using
+edge detail, and makes a 3840×2160 landscape and a 2160×3840 portrait.
+The shell palette uses both crops. Quickshell watches the JSON palette on
+desktop and Waybar reloads the CSS palette on laptop. Other applications
+keep their Stylix theme.
 
-### 1. Change Wallpaper
-Edit line 8:
-```nix
-wallpaperPath = ../../wallpapers/otherWallpaper/gruvbox/forest_road.jpg;
-```
-Change to any image path, then rebuild.
+After activating the NixOS configuration on both machines, use these commands.
 
-### 2. Change Theme Mode
-Edit line 5:
-```nix
-useWallpaperColors = false;  # Change to true for wallpaper-derived colors
-```
+| Command | Effect |
+| --- | --- |
+| `wallpaper-queue status` | Show the current source and upcoming sources |
+| `wallpaper-queue next` | Skip to the next pair immediately |
+| `wallpaper-queue restore` | Reapply today's pair after connecting a display |
+| `wallpaper-queue fill` | Top up the queue |
+| `journalctl --user -u wallpaper-fill -u wallpaper-daily` | Inspect downloads and rotation |
 
-## Detailed Options
+The laptop runs `ssh desktop wallpaper-queue suggest` over the existing
+Tailscale SSH connection. Only search terms cross SSH. Both machines
+download their own images. Desktop caches Qwen4 suggestions for 24 hours.
+A new model process requires three readings with at least 18,000 MiB free
+and GPU utilization at or below 10%. The helper uses a private loopback
+port and stops its own process after inference. If the GPU, SSH or model
+is unavailable, the downloader uses built-in landscape searches. Existing
+pairs remain available offline.
 
-### Option A: Use Pre-made Color Schemes (Recommended)
-Keep `useWallpaperColors = false` and change the theme:
+Tune the depth, built-in themes and GPU thresholds in
+`modules/home/scripts/wallpaper-queue.py`. Run the tests with Python and
+Pillow using `python3 modules/home/scripts/tests/test_wallpaper_queue.py`.
 
-```nix
-base16Scheme = "${pkgs.base16-schemes}/share/themes/THEME_NAME.yaml";
-```
+## Static Stylix defaults
 
-**Popular themes available:**
-- `gruvbox-dark-hard.yaml` (current)
-- `gruvbox-dark-medium.yaml`
-- `gruvbox-dark-soft.yaml`
-- `gruvbox-light-hard.yaml`
-- `catppuccin-mocha.yaml`
-- `catppuccin-macchiato.yaml`
-- `dracula.yaml`
-- `nord.yaml`
-- `tokyo-night-dark.yaml`
-- `tokyo-night-storm.yaml`
-- `onedark.yaml`
-- `solarized-dark.yaml`
-
-**See all available themes:**
-```bash
-ls $(nix-build '<nixpkgs>' -A base16-schemes --no-out-link)/share/themes/
-```
-
-### Option B: Wallpaper-Derived Colors
-Set `useWallpaperColors = true` and Stylix will automatically extract colors from your wallpaper image.
-
-**Tips:**
-- Works best with vibrant, colorful wallpapers
-- Set `polarity = "dark"` or `"light"` to control brightness
-- The wallpaper determines your entire color scheme
-
-### Option C: Custom Base16 Scheme
-Create your own color scheme file:
-
-```nix
-base16Scheme = {
-  base00 = "1d2021";  # Background
-  base01 = "3c3836";  # Lighter Background
-  base02 = "504945";  # Selection Background
-  base03 = "665c54";  # Comments
-  base04 = "bdae93";  # Dark Foreground
-  base05 = "d5c4a1";  # Foreground
-  base06 = "ebdbb2";  # Light Foreground
-  base07 = "fbf1c7";  # Light Background
-  base08 = "fb4934";  # Red
-  base09 = "fe8019";  # Orange
-  base0A = "fabd2f";  # Yellow
-  base0B = "b8bb26";  # Green
-  base0C = "8ec07c";  # Cyan
-  base0D = "83a598";  # Blue
-  base0E = "d3869b";  # Purple
-  base0F = "d65d0e";  # Brown
-};
-```
-
-## Workflow Examples
-
-### Quick Theme Switch:
-```nix
-# In modules/core/stylix.nix
-base16Scheme = lib.mkIf (!useWallpaperColors)
-  "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";  # Changed!
-```
-Then: `sudo nixos-rebuild switch`
-
-### Wallpaper + Manual Theme:
-```nix
-useWallpaperColors = false;
-wallpaperPath = ../../wallpapers/my-cool-image.png;  # Sets wallpaper
-base16Scheme = "${pkgs.base16-schemes}/share/themes/nord.yaml";  # Sets colors
-```
-
-### Wallpaper-Based Theme:
-```nix
-useWallpaperColors = true;  # Colors from wallpaper
-wallpaperPath = ../../wallpapers/vibrant-sunset.jpg;
-polarity = "dark";
-```
-
-## Advanced: Per-Application Overrides
-
-If you want Stylix to theme most things but override specific apps:
-
-```nix
-stylix.targets = {
-  firefox.enable = false;     # Manually configure Firefox
-  kitty.enable = true;        # Let Stylix handle Kitty
-  # etc...
-};
-```
-
-## Current Configuration Summary
-
-Your setup uses:
-- **Wallpaper**: `wallpapers/otherWallpaper/gruvbox/forest_road.jpg`
-- **Theme Mode**: Fixed color scheme (not wallpaper-derived)
-- **Color Scheme**: Gruvbox Dark Hard
-- **Polarity**: Dark
-- **Font**: Maple Mono (monospace), DejaVu Sans/Serif
-
-To change themes, edit `modules/core/stylix.nix` and rebuild with:
-```bash
-sudo nixos-rebuild switch
-```
+See `modules/core/stylix.nix` for the fallback wallpaper and system-wide
+theme used at build time. Daily changes leave these defaults intact.

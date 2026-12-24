@@ -1,11 +1,42 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  host,
+  ...
+}:
 let
-  colors = config.lib.stylix.colors.withHashtag;
+  fallback = config.lib.stylix.colors.withHashtag;
+  keys = [
+    "base00"
+    "base02"
+    "base03"
+    "base04"
+    "base05"
+    "base06"
+    "base08"
+    "base09"
+    "base0C"
+    "base0D"
+    "base0E"
+  ];
+  colors = if host == "laptop" then lib.genAttrs keys (key: "@${key}") else fallback;
+  palette = "${config.home.homeDirectory}/.local/state/wallpaper-queue/palette.css";
   font = config.stylix.fonts.monospace.name;
   fontSize = toString config.stylix.fonts.sizes.applications;
+  importsCss = lib.optionalString (host == "laptop") ''
+    ${lib.concatMapStringsSep "\n" (key: "@define-color ${key} ${fallback.${key}};") keys}
+    @import url("${palette}");
+  '';
 in
 {
+  home.activation.wallpaperPalette = lib.mkIf (host == "laptop") (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p "$(dirname "${palette}")"
+      run touch "${palette}"
+    ''
+  );
   programs.waybar.style = ''
+    ${importsCss}
     * {
       border: none;
       border-radius: 0;
