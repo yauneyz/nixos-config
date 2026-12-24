@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 
-SERVICE=".waybar-wrapped"
-
-if pgrep -x "$SERVICE" > /dev/null; then
-    pkill -9 waybar
+if systemctl --user --quiet is-active waybar.service; then
+    systemctl --user stop waybar.service
 else
-    runbg waybar
+    systemctl --user start waybar.service
 fi

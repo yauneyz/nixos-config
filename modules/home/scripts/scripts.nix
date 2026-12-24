@@ -42,7 +42,7 @@ let
       (python3.withPackages (ps: [ ps.pillow ]))
       awww
       openssh
-      procps
+      systemd
       llmServe
     ];
     text = ''

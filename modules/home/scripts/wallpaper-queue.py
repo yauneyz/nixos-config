@@ -371,7 +371,7 @@ def display(folder):
     )
     if HOST == "laptop":
         subprocess.run(
-            ["pkill", "-USR2", "-u", str(os.getuid()), "-x", "waybar"], check=False
+            ["systemctl", "--user", "reload", "waybar.service"], check=False
         )
 
 

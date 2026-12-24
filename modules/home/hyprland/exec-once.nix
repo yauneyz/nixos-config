@@ -5,7 +5,6 @@ let
       [ "systemctl --user start zac-quickshell.service" ]
     else
       [
-        "waybar"
         "swaync"
         "swayosd-server"
       ];
