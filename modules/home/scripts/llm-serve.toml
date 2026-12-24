@@ -35,8 +35,11 @@ fit_target_mib = 2048
 fit_target_mib = 1024
 
 [hosts.desktop.targets.qwen-fast]
-# Smallest safe margin: this target exists to put every layer on the GPU.
-fit_target_mib = 256
+# This target exists to put every layer on the GPU, but the margin must also
+# cover memory allocated after loading: at 256 MiB, llama-server aborted with a
+# CUDA out-of-memory error on prompts longer than a sentence or two. 1536 MiB
+# handled a 4k-token prompt at ~105 tok/s decode.
+fit_target_mib = 1536
 
 [hosts.desktop.targets.qwen-abliterated]
 # Same weight-shard size as qwen; same margin.
