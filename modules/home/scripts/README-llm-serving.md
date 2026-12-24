@@ -8,6 +8,9 @@ The registry is [`llm-serve.toml`](./llm-serve.toml). Home Manager installs it
 as `$XDG_CONFIG_HOME/llm-serve/config.toml`. The launcher is
 [`scripts/llm-serve.py`](./scripts/llm-serve.py).
 
+To use the desktop's endpoint from a phone or another personal app over
+Tailscale with an API key, see [`README-llm-remote.md`](./README-llm-remote.md).
+
 ## Everyday commands
 
 General Python tools use nixpkgs' default Python and unmodified packages to

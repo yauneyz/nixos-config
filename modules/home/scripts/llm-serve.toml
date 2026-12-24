@@ -34,6 +34,10 @@ fit_target_mib = 2048
 # the GPU; measured 113-115 tok/s decode, ~2200 tok/s prompt at 64k context.
 fit_target_mib = 1024
 
+[hosts.desktop.targets.qwen-fast]
+# Smallest safe margin: this target exists to put every layer on the GPU.
+fit_target_mib = 256
+
 [hosts.desktop.targets.qwen-abliterated]
 # Same weight-shard size as qwen; same margin.
 fit_target_mib = 1024
@@ -99,6 +103,39 @@ top_k = 20
 min_p = 0.0
 # Every unsloth Qwen4 GGUF embeds the MTP head (~0.9 GiB VRAM). One draft
 # token measured fastest on a 4090 (~178 vs ~158 tok/s without MTP).
+args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
+
+[targets.qwen-fast]
+backend = "llama"
+description = "Qwen4 35B-A3B UD-IQ4_XS, 32k context sized to stay fully on the GPU; max tok/s"
+# Same files as the qwen target; see the comments there. The only goal here is
+# decode speed: every expert layer on the 4090, none on the CPU. VRAM budget:
+#   weights incl. MTP head  ~19.1 GiB
+#   q8_0 KV at 32k          ~0.33 GiB (vs ~1.3 GiB at 128k)
+#   compute buffers         smaller with 512-token ubatches
+# That needs ~20.5 GiB free, so close VRAM-heavy apps (browsers with hardware
+# acceleration, games) first. If it still doesn't fit, auto-fit moves the fewest
+# expert layers to the CPU instead of failing; fit_ctx stops it from shrinking
+# the context below 32k to make room. Lower it with `llm-serve qwen-fast
+# --ctx-size 16384` if the startup log shows layers left on the CPU.
+model = "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+served_name = "qwen4-35b-a3b-fast"
+gpu_expectation = "full"
+ctx_size = 32768
+fit_ctx = 32768
+parallel = 1
+flash_attn = "on"
+cache_type_k = "q8_0"
+cache_type_v = "q8_0"
+jinja = true
+# Halves the compute buffers versus the 1024 default. Costs some prompt
+# throughput, not decode speed.
+batch_size = 512
+ubatch_size = 512
+temperature = 1.0
+top_p = 0.95
+top_k = 20
+min_p = 0.0
 args = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "1"]
 
 [targets.qwen-abliterated]

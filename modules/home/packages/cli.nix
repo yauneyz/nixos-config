@@ -13,6 +13,7 @@ let
   llmRegistry = builtins.fromTOML (builtins.readFile ../scripts/llm-serve.toml);
   qwen = llmRegistry.targets.qwen;
   qwenAbliterated = llmRegistry.targets.qwen-abliterated;
+  qwenFast = llmRegistry.targets.qwen-fast;
   opencodeModel = "llama-cpp/${qwen.served_name}";
   # One opencode model per llm-serve target. All share the llama-cpp port, so
   # pick the model in opencode (/models) that matches the running target.
@@ -38,7 +39,7 @@ in
     # Compact with headroom left: the summary request itself has to fit in the
     # window, and one large tool result can jump tens of thousands of tokens.
     compaction.buffer = "20%";
-    # Start the backend with `llm-serve qwen` (or `llm-serve qwen-abliterated`), which resolves the GGUF under LLAMA_MODELS_DIR.
+    # Start the backend with `llm-serve qwen` (or `llm-serve qwen-abliterated` / `llm-serve qwen-fast`), which resolves the GGUF under LLAMA_MODELS_DIR.
     providers.llama-cpp = {
       name = "Local llama.cpp";
       package = "@opencode/ai/providers/openai-compatible";
@@ -46,6 +47,7 @@ in
       models = {
         ${qwen.served_name} = opencodeLocalModel "Qwen4 35B-A3B" qwen;
         ${qwenAbliterated.served_name} = opencodeLocalModel "Qwen4 35B-A3B abliterated" qwenAbliterated;
+        ${qwenFast.served_name} = opencodeLocalModel "Qwen4 35B-A3B fast (32k, full GPU)" qwenFast;
       };
     };
   };

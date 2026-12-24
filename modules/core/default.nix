@@ -31,5 +31,6 @@
     ./health.nix
     ./sops.nix
     ./atuin-server.nix
+    ./llm-remote.nix
   ];
 }
