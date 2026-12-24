@@ -32,6 +32,32 @@ let
       exec python3 ${llmServeSource} "$@"
     '';
   };
+  rotateWallpapers = builtins.elem host [
+    "desktop"
+    "laptop"
+  ];
+  wallpaperQueue = pkgs.writeShellApplication {
+    name = "wallpaper-queue";
+    runtimeInputs = with pkgs; [
+      (python3.withPackages (ps: [ ps.pillow ]))
+      awww
+      openssh
+      procps
+      llmServe
+    ];
+    text = ''
+      exec python3 ${./wallpaper-queue.py} "$@"
+    '';
+  };
+  wallpaperTimer = schedule: {
+    Unit.PartOf = [ "hyprland-session.target" ];
+    Install.WantedBy = [ "hyprland-session.target" ];
+    Timer = {
+      OnActiveSec = "30s";
+      OnCalendar = schedule;
+      Persistent = true;
+    };
+  };
   comfyRemote = pkgs.writeShellApplication {
     name = "comfy-remote";
     runtimeInputs = with pkgs; [
@@ -79,8 +105,36 @@ in
       rebuildScript
       llmServe
     ]
+    ++ lib.optionals rotateWallpapers [ wallpaperQueue ]
     ++ lib.optionals (host == "desktop") [ pkgs.ddcutil ]
     ++ lib.optionals (host == "laptop") [ comfyRemote ];
+
+  systemd.user.timers = lib.mkIf rotateWallpapers {
+    wallpaper-fill = wallpaperTimer "hourly";
+    wallpaper-daily = wallpaperTimer "*-*-* *:00/15:00";
+  };
+  systemd.user.services = lib.mkIf rotateWallpapers {
+    wallpaper-fill = {
+      Unit = {
+        Description = "Prepare matching 4K wallpaper pairs";
+        PartOf = [ "hyprland-session.target" ];
+        OnSuccess = [ "wallpaper-daily.service" ];
+      };
+      Service = {
+        Type = "oneshot";
+        Nice = 15;
+        TimeoutStartSec = "30min";
+        ExecStart = "${wallpaperQueue}/bin/wallpaper-queue fill";
+      };
+    };
+    wallpaper-daily = {
+      Unit.Description = "Apply today's wallpaper and shell colors";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${wallpaperQueue}/bin/wallpaper-queue daily";
+      };
+    };
+  };
 
   xdg.configFile."llm-serve/config.toml".source = ./llm-serve.toml;
   xdg.desktopEntries.comfy-remote = lib.mkIf (host == "laptop") {

@@ -16,6 +16,11 @@ if ! awww query > /dev/null 2>&1; then
     done
 fi
 
+# Restore today's pair on login or when the shell's wallpaper button is used.
+if command -v wallpaper-queue >/dev/null && wallpaper-queue restore; then
+    exit 0
+fi
+
 # Detect hostname to determine monitor setup
 HOSTNAME=$(hostname)
 

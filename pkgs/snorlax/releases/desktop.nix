@@ -1,7 +1,7 @@
 {
-  version = "0.11.0";
+  version = "0.14.0";
   storePath = builtins.fetchurl {
-    url = "file:///nix/store/2i14ksghgrlqs4qz15pqp8rhsb4pcdgr-snorlax.AppImage";
-    sha256 = "1dxm483v9sr7q3abqxxkbrywwj9n67zl2d5fm03jhzibvgmvnv2g";
+    url = "file:///nix/store/1hxwig9g97r5dffgv91b7vkpy5w5ybsc-snorlax.AppImage";
+    sha256 = "0ykkrg6b0kabsx02gb6dfs3gm1b2mwa10sii5yc8a6rwiwvjkwrg";
   };
 }
