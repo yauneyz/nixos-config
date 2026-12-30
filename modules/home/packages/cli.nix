@@ -1,4 +1,4 @@
-{ pkgs, inputs, osConfig, ... }:
+{ pkgs, inputs, osConfig, lib, ... }:
 let
   # codex-cli-nix now packages the "code mode" host binary and wrapper itself.
   # Supply a non-deprecated platform alias until its remaining stdenv.isLinux
@@ -17,7 +17,10 @@ let
   llmWebMcp = pkgs.callPackage ../scripts/llm-web-mcp.nix {
     searxngPort = osConfig.services.searx.settings.server.port;
   };
-  opencodeModel = "llama-cpp/${qwen.served_name}";
+  useDesktop = osConfig.networking.hostName == "laptop";
+  inherit (llmRegistry.defaults) host port;
+  opencodePort = if useDesktop then 11439 else port;
+  opencodeModel = "llama-cpp/${if useDesktop then qwenFast.served_name else qwen.served_name}";
   # One opencode model per llm-serve target. All share the llama-cpp port, so
   # pick the model in opencode (/models) that matches the running target.
   opencodeLocalModel = name: target: {
@@ -35,6 +38,27 @@ let
   };
 in
 {
+  # Forward each laptop connection over Tailscale SSH only when needed.
+  # Leave the normal llm-serve port free for a local backend.
+  systemd.user.sockets.opencode-desktop = lib.mkIf useDesktop {
+    Unit.Description = "OpenCode connection to desktop llama.cpp";
+    Socket = {
+      ListenStream = "127.0.0.1:${toString opencodePort}";
+      Accept = true;
+    };
+    Install.WantedBy = [ "sockets.target" ];
+  };
+
+  systemd.user.services."opencode-desktop@" = lib.mkIf useDesktop {
+    Unit.Description = "Forward OpenCode request to desktop llama.cpp";
+    Service = {
+      ExecStart = "${pkgs.openssh}/bin/ssh -T -S none -o BatchMode=yes -o ConnectTimeout=10 -W ${host}:${toString port} desktop";
+      StandardInput = "socket";
+      StandardOutput = "socket";
+      StandardError = "journal";
+    };
+  };
+
   xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
     model = opencodeModel;
@@ -53,9 +77,9 @@ in
     };
     # Start the backend with `llm-serve qwen` (or `llm-serve qwen-abliterated` / `llm-serve qwen-fast`), which resolves the GGUF under LLAMA_MODELS_DIR.
     providers.llama-cpp = {
-      name = "Local llama.cpp";
+      name = if useDesktop then "Desktop llama.cpp" else "Local llama.cpp";
       package = "@opencode/ai/providers/openai-compatible";
-      settings.baseURL = "http://${llmRegistry.defaults.host}:${toString llmRegistry.defaults.port}/v1";
+      settings.baseURL = "http://${host}:${toString opencodePort}/v1";
       models = {
         ${qwen.served_name} = opencodeLocalModel "Qwen4 35B-A3B" qwen;
         ${qwenAbliterated.served_name} = opencodeLocalModel "Qwen4 35B-A3B abliterated" qwenAbliterated;

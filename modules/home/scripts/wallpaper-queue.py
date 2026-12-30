@@ -4,6 +4,7 @@ import argparse
 import colorsys
 import datetime
 import fcntl
+import filecmp
 import io
 import json
 import os
@@ -23,6 +24,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path.home() / ".local/state/wallpaper-queue"
+FAVORITES = Path.home() / "nixos-config/wallpapers/favorites"
 HOST = socket.gethostname().split(".")[0]
 DEPTH = 7
 THEMES = [
@@ -396,10 +398,39 @@ def rotate(mode):
         shutil.rmtree(current)
 
 
+def favorite():
+    # Copy rather than move: restore needs the active pair until rotation deletes it.
+    pair = read(ROOT / "current.json", {}).get("pair", "missing")
+    current = ROOT / pair
+    if not current.exists():
+        raise SystemExit("No current wallpaper in the queue")
+    FAVORITES.mkdir(parents=True, exist_ok=True)
+    for name in SIZES:
+        source = current / f"{name}.jpg"
+        target = FAVORITES / f"wallhaven-{pair.split('-')[-1]}-{name}.jpg"
+        # Compare contents too, so renamed favorites still count as duplicates.
+        duplicate = next(
+            (
+                p
+                for p in [target, *sorted(FAVORITES.iterdir())]
+                if p.is_file() and (p == target or filecmp.cmp(source, p, False))
+            ),
+            None,
+        )
+        if duplicate:
+            print("Already a favorite:", duplicate)
+            continue
+        tmp = target.with_suffix(".tmp")
+        shutil.copyfile(source, tmp)
+        tmp.replace(target)
+        print("Saved", target)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=["suggest", "fill", "restore", "daily", "next", "status"]
+        "action",
+        choices=["suggest", "fill", "restore", "daily", "next", "status", "favorite"],
     )
     action = parser.parse_args().action
     ROOT.mkdir(parents=True, exist_ok=True)
@@ -410,6 +441,8 @@ def main():
             print(json.dumps(suggest()))
         elif action == "fill":
             fill()
+        elif action == "favorite":
+            favorite()
         elif action == "status":
             current = read(ROOT / "current.json", {})
             for folder in ready():

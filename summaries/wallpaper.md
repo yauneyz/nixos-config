@@ -20,6 +20,7 @@ After activating the NixOS configuration on both machines, use these commands.
 | `wallpaper-queue status` | Show the current source and upcoming sources |
 | `wallpaper-queue next` | Skip to the next pair immediately |
 | `wallpaper-queue restore` | Reapply today's pair after connecting a display |
+| `favorite_wallpaper` | Save the current pair to `wallpapers/favorites`, skipping duplicates |
 | `wallpaper-queue fill` | Top up the queue |
 | `journalctl --user -u wallpaper-fill -u wallpaper-daily` | Inspect downloads and rotation |
 

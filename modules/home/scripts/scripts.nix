@@ -49,6 +49,9 @@ let
       exec python3 ${./wallpaper-queue.py} "$@"
     '';
   };
+  favoriteWallpaper = pkgs.writeShellScriptBin "favorite_wallpaper" ''
+    exec ${wallpaperQueue}/bin/wallpaper-queue favorite
+  '';
   wallpaperTimer = schedule: {
     Unit.PartOf = [ "hyprland-session.target" ];
     Install.WantedBy = [ "hyprland-session.target" ];
@@ -105,7 +108,10 @@ in
       rebuildScript
       llmServe
     ]
-    ++ lib.optionals rotateWallpapers [ wallpaperQueue ]
+    ++ lib.optionals rotateWallpapers [
+      wallpaperQueue
+      favoriteWallpaper
+    ]
     ++ lib.optionals (host == "desktop") [ pkgs.ddcutil ]
     ++ lib.optionals (host == "laptop") [ comfyRemote ];
 

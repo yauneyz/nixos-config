@@ -11,6 +11,17 @@ as `$XDG_CONFIG_HOME/llm-serve/config.toml`. The launcher is
 To use the desktop's endpoint from a phone or another personal app over
 Tailscale with an API key, see [`README-llm-remote.md`](./README-llm-remote.md).
 
+## OpenCode on the laptop
+
+Run `opencode` on the laptop while `llm-serve qwen-fast` is running on the
+desktop. The laptop defaults to Qwen4 fast (32k). If the desktop switches
+targets, select the matching model in `/models` so the context limit matches.
+
+The user socket `opencode-desktop.socket` listens on `127.0.0.1:11439` and
+forwards each connection to desktop port 11434 over Tailscale SSH. Check
+`curl -fsS http://127.0.0.1:11439/v1/models` to see the served model. If it
+fails, try `ssh desktop` to complete any sign-in and check the server there.
+
 ## Everyday commands
 
 General Python tools use nixpkgs' default Python and unmodified packages to

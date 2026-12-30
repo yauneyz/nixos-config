@@ -40,6 +40,26 @@ class WallpaperTests(unittest.TestCase):
             self.assertFalse(first.exists())
             self.assertEqual(queue.read(current)["pair"], second.name)
 
+    def test_favorite_deduplicates(self):
+        pair = self.root / "pair-1-abcdef"
+        pair.mkdir()
+        for name in queue.SIZES:
+            (pair / f"{name}.jpg").write_text(name)
+        favorites = self.root / "favorites"
+        with patch.object(queue, "FAVORITES", favorites), patch("builtins.print"):
+            with self.assertRaises(SystemExit):
+                queue.favorite()
+            queue.write(self.root / "current.json", {"pair": pair.name})
+            queue.favorite()
+            queue.favorite()
+            saved = favorites / "wallhaven-abcdef-landscape.jpg"
+            self.assertEqual(saved.read_text(), "landscape")
+            self.assertEqual(len(list(favorites.iterdir())), 2)
+            saved.rename(favorites / "renamed.jpg")
+            queue.favorite()
+            self.assertEqual(len(list(favorites.iterdir())), 2)
+        self.assertTrue(pair.exists())
+
     def test_bad_image_never_queued(self):
         item = {
             "id": "abcdef",
