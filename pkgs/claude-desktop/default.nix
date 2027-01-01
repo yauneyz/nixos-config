@@ -38,11 +38,23 @@
   pango,
   pipewire,
   systemdLibs,
+  writeShellScript,
   xdg-utils,
 }:
 
 let
   source = import ./source.nix;
+
+  # At startup the app replaces its own PATH with a fixed list of system
+  # directories that omits /etc/profiles/per-user/*/bin. xdg-open then finds the
+  # default browser's .desktop file but not its binary, and gives up silently,
+  # so "Continue with Google" never opens a browser. xdg-open falls back to
+  # $BROWSER, so point that here and retry with the PATH the app started with.
+  openWithStartPath = writeShellScript "claude-desktop-open" ''
+    export PATH="''${CLAUDE_DESKTOP_LAUNCH_PATH:-$PATH}"
+    unset BROWSER # avoid recursing if nothing can open the URL
+    exec ${xdg-utils}/bin/xdg-open "$@"
+  '';
 in
 stdenvNoCC.mkDerivation {
   pname = "claude-desktop";
@@ -114,6 +126,8 @@ stdenvNoCC.mkDerivation {
           xdg-utils
         ]
       }" \
+      --run 'export CLAUDE_DESKTOP_LAUNCH_PATH="$PATH"' \
+      --set BROWSER "${openWithStartPath}" \
       --prefix XDG_DATA_DIRS : "${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name}" \
       --prefix XDG_DATA_DIRS : "${gtk3}/share/gsettings-schemas/${gtk3.name}" \
       --prefix GIO_EXTRA_MODULES : "${dconf.lib}/lib/gio/modules" \
