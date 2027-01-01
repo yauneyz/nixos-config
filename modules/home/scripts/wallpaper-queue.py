@@ -137,7 +137,11 @@ def suggest():
             "Suggest 12 varied, popular Wallhaven search tags for cinematic, "
             "atmospheric scenery suitable for a dark desktop, strong color harmony "
             "and both wide and vertical crops. Mix nature, space, Japanese landscapes "
-            "and illustrated cityscapes. No people, text or brands. Return only "
+            "and illustrated cityscapes. Avoid images focused on attractive women, "
+            "pin-up imagery; fan art of games is certainly allowed. also avoid text "
+            "or brands. Include video game artwork from Pokemon, Zelda, Metroid, Halo,"
+            ""
+            "Return only "
             "a JSON array of short English strings of one or two words."
         )
         result = json.loads(
@@ -372,9 +376,7 @@ def display(folder):
         "".join(f"@define-color {k} {v};\n" for k, v in colors.items()),
     )
     if HOST == "laptop":
-        subprocess.run(
-            ["systemctl", "--user", "reload", "waybar.service"], check=False
-        )
+        subprocess.run(["systemctl", "--user", "reload", "waybar.service"], check=False)
 
 
 def rotate(mode):
